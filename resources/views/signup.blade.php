@@ -132,9 +132,15 @@
 <body>
     <div class="container">
         <div class="card">
-            <h2>Create Your Account</h2>
-        
-            
+            <h2>Create Your Account here</h2>
+
+
+            @if(session('success'))
+            <div class="alert alert-success">
+                    {{ session('success') }}
+            </div>
+            @endif
+    
             <!-- Signup Form -->
             <form method="POST" action="{{ route('signup.store') }}">
                 @csrf
@@ -183,16 +189,7 @@
                     @enderror
                 </div>
                 
-                <div class="form-group">
-                    <label for="password_confirmation">Confirm Password</label>
-                    <input 
-                        type="password" 
-                        id="password_confirmation" 
-                        name="password_confirmation" 
-                        placeholder="Confirm your password"
-                        required
-                    >
-                </div>
+                
                 
                 <button type="submit">
                     Create Account

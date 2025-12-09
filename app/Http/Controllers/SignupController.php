@@ -21,7 +21,7 @@ class SignupController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email|unique:users',
-            'password' => 'required|min:6|confirmed'
+            'password' => 'required|min:6'
         ]);
         
         // Create the user
@@ -31,7 +31,12 @@ class SignupController extends Controller
             'password' => Hash::make($validated['password'])
         ]);
         
-        // Redirect back with success message
-        return back()->with('success', 'User created successfully!')->with('user', $user);
+        // Store ONLY success message in session
+        session()->flash('success', 'User created successfully!');
+        
+        // Redirect back to form
+        return redirect('/');
+
+
     }
 }
