@@ -133,8 +133,8 @@
     <div class="container">
         <div class="card">
             <h2>Create Your Account here</h2>
-
-
+            
+            <!-- success message -->
             @if(session('success'))
             <div class="alert alert-success">
                     {{ session('success') }}

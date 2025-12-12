@@ -17,12 +17,23 @@ class SignupController extends Controller
     // Handle form submission
     public function store(Request $request)
     {
-        // Validate the form data
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|email|unique:users',
-            'password' => 'required|min:6'
-        ]);
+        try {
+            // Validate the form data
+            $validated = $request->validate([
+                'name' => 'required|string|max:255',
+                'email' => 'required|email|unique:users',
+                'password' => 'required|min:6'
+            ]);
+            }
+       catch (ValidationException $e) {
+
+            // You can see the error details here
+            $errors = $e->errors();
+            $errorMessages = $e->getMessage();
+
+            // Return built in laravel error
+            Response::HTTP_UNPROCESSABLE_ENTITY;
+            }
         
         // Create the user
         $user = User::create([
@@ -30,6 +41,7 @@ class SignupController extends Controller
             'email' => $validated['email'],
             'password' => Hash::make($validated['password'])
         ]);
+            $token = $user->createToken('auth_token')->plainTextToken;
         
         // Store ONLY success message in session
         session()->flash('success', 'User created successfully!');
