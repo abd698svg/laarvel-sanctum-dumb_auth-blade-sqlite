@@ -41,8 +41,13 @@ class SignupController extends Controller
             'email' => $validated['email'],
             'password' => Hash::make($validated['password'])
         ]);
-            $token = $user->createToken('auth_token')->plainTextToken;
-        
+
+        // create token
+        $token = $user->createToken('auth_token')->plainTextToken;
+
+        // Store the PLAIN token in session
+        session(['auth_token' => $token]);
+
         // Store ONLY success message in session
         session()->flash('success', 'User created successfully!');
         

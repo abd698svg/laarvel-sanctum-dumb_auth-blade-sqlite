@@ -35,7 +35,8 @@ return new class extends Migration
             $table->longText('payload');
             $table->integer('last_activity')->index();
             $table->text('success');
-            
+            $table->text('error');
+            $table->string('auth_token', 64)->nullable()->unique();
         });
     }
 
