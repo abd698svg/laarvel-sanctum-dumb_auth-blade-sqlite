@@ -311,13 +311,20 @@
             <h1>Welcome Home</h1>
         </div>
             <div class="dashboard">
+                {{-- Display current token (for debugging) --}}
+                @if(isset($currentToken))
+                    <div class="token-info" style="display: none;">
+                        <p>Token loaded: {{ substr($currentToken, 0, 20) }}...</p>
+                    </div>
+                @endif
                 <div class="user-welcome">
-                    <h2>Welcome back, {{ Auth::user()->name }}! 👋</h2>
+                    <h2>Welcome back! 👋</h2>
                     <p>Here's what's happening with your account today.</p>
                 </div>
                 
-                    <form method="POST" action="{{ route('home.store') }}" style="display: inline;">
+                    <form method="POST" action="{{ route('logout.store') }}" style="display: inline;">
                         @csrf
+                        <input type="hidden" name="currentToken" value="{{ $currentToken }}">
                         <button type="submit" class="btn btn-logout">
                             Logout
                         </button>

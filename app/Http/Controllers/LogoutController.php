@@ -3,29 +3,37 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Laravel\Sanctum\PersonalAccessToken;
 
 class LogoutController extends Controller
 {
-    // Handle logout (destroy Sanctum token)
+    /**
+     * Handle user logout and delete Sanctum tokens
+     */
     public function store(Request $request)
     {
-         $tokenValue = session('auth_token');
+        // Get token from REQUEST (not session)
+        $currentToken = $request->input('currentToken'); // blade form submission 
         
-        if ($tokenValue) {
-            // Find the token model
-            $tokenModel = \Laravel\Sanctum\PersonalAccessToken::findToken($tokenValue);
-            
-            if ($tokenModel) {
-                // Delete the specific token
-                $tokenModel->delete();
-                
-                // Clear token from session
-                $request->session()->forget(['auth_token']);
-            }
+        if (!$currentToken) {
+        return redirect()->route('login.create')
+            ->with('error', 'No token provided for logout');
+        }
+
+        // Delete the token
+        $tokenModel = \Laravel\Sanctum\PersonalAccessToken::findToken($currentToken);
+    
+        if ($tokenModel) {
+            $tokenModel->delete();
+            $message = 'Logged out successfully!';
+        } else {
+            $message = 'Token not found (already logged out?)';
         }
         
-        session()->flash('success', 'Logged out successfully!');
+        session()->flash('success', 'You have been logged out successfully!');
         
         return redirect('/');
     }
+    
 }

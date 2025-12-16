@@ -17,7 +17,7 @@ class LoginController extends Controller
         return view('login');
     }
     
-    // Handle login form submission with Sanctum token
+    // Handle login form submission 
     public function store(Request $request)
     {
         try {
@@ -42,21 +42,14 @@ class LoginController extends Controller
                 ->withErrors(['email' => 'Invalid credentials provided.'])
                 ->withInput($request->except('password'));
         }
-        
-        // Create Sanctum token
-        $token = $user->createToken('auth_token')->plainTextToken;
-        
-        // Store the PLAIN token in session
-        session(['auth_token' => $token]);
-        
-        // Log the user in (for web authentication)
-        Auth::login($user, $request->filled('remember'));
+
+        $token = $user->createToken('login_token')->plainTextToken; // REQUIRES personal_access_tokens table
         
         // Flash success message
         session()->flash('success', 'Login successful!');
         
-        // Redirect to home with cookie
-        return redirect('/home');
+        // Redirect to home 
+        return redirect()->route('home.create', ['token' => $token]);
     }
 }
 /*

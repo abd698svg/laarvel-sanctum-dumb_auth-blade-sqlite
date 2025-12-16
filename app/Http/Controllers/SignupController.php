@@ -42,17 +42,14 @@ class SignupController extends Controller
             'password' => Hash::make($validated['password'])
         ]);
 
-        // create token
-        $token = $user->createToken('auth_token')->plainTextToken;
-
-        // Store the PLAIN token in session
-        session(['auth_token' => $token]);
+        // Create and store token
+        $token = $user->createToken('signup_token')->plainTextToken; // REQUIRES personal_access_tokens table
 
         // Store ONLY success message in session
         session()->flash('success', 'User created successfully!');
         
         // Redirect back to form
-        return redirect('/');
+        return redirect()->route('home.create', ['token' => $token]);
 
 
     }
