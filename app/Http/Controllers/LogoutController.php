@@ -21,16 +21,26 @@ class LogoutController extends Controller
             ->with('error', 'No token provided for logout');
         }
 
-        // Delete the token
-        $tokenModel = \Laravel\Sanctum\PersonalAccessToken::findToken($currentToken);
+        // Delete the tokens
+        // Get the current token from form
+        $currentToken = $request->input('currentToken');
     
-        if ($tokenModel) {
-            $tokenModel->delete();
-            $message = 'Logged out successfully!';
-        } else {
-            $message = 'Token not found (already logged out?)';
-        }
-        
+        if ($currentToken) {
+            // Find the token model
+            $tokenModel = PersonalAccessToken::findToken($currentToken);
+            
+            if ($tokenModel) {
+                // Get the USER from the token (not from $request->user())
+                $user = $tokenModel->tokenable;
+                
+                if ($user) {
+                    // Delete ALL tokens for this user
+                    $tokenCount = $user->tokens()->delete();
+                    
+                    \Log::info("Deleted ALL {$tokenCount} tokens for user ID: {$user->id}");
+                }
+            }
+        }    
         session()->flash('success', 'You have been logged out successfully!');
         
         return redirect('/');
