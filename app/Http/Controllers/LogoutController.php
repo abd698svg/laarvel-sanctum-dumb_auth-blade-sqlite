@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Laravel\Sanctum\PersonalAccessToken;
+use Illuminate\Support\Facades\Cookie;
 
 class LogoutController extends Controller
 {
@@ -13,8 +14,8 @@ class LogoutController extends Controller
      */
     public function store(Request $request)
     {
-        // Get token from REQUEST (not session)
-        $currentToken = $request->input('currentToken'); // blade form submission 
+        // Get token from cookie (not session)
+        $currentToken = $request->cookie('cookie_token'); 
         
         if (!$currentToken) {
         return redirect()->route('login.create')
@@ -22,8 +23,8 @@ class LogoutController extends Controller
         }
 
         // Delete the tokens
-        // Get the current token from form
-        $currentToken = $request->input('currentToken');
+        // Get the current token from cookie
+        $currentToken = $request->cookie('cookie_token');
     
         if ($currentToken) {
             // Find the token model

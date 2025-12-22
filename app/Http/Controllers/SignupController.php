@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Cookie;
 
 class SignupController extends Controller
 {
@@ -44,13 +45,14 @@ class SignupController extends Controller
 
         // Create and store token
         $token = $user->createToken('signup_token')->plainTextToken; // REQUIRES personal_access_tokens table
+        
+        $cookie = cookie('cookie_token', $token, 60 * 24 * 7, null, null, true, true);
 
         // Store ONLY success message in session
         session()->flash('success', 'User created successfully!');
         
         // Redirect back to form
-        return redirect()->route('home.create', ['token' => $token]);
-
-
+        return redirect()->route('home.create')
+            ->withCookie($cookie);
     }
 }

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
@@ -45,11 +46,14 @@ class LoginController extends Controller
 
         $token = $user->createToken('login_token')->plainTextToken; // REQUIRES personal_access_tokens table
         
+        $cookie = cookie('cookie_token', $token, 60 * 24 * 7, null, null, true, true);
+
         // Flash success message
         session()->flash('success', 'Login successful!');
         
         // Redirect to home 
-        return redirect()->route('home.create', ['token' => $token]);
+        return redirect()->route('home.create')
+            ->withCookie($cookie);
     }
 }
 /*

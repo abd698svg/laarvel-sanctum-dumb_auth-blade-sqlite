@@ -318,7 +318,6 @@
                 
                     <form method="POST" action="{{ route('logout.store') }}" style="display: inline;">
                         @csrf
-                        <input type="hidden" name="currentToken" value="{{ $currentToken }}">
                         <button type="submit" class="btn btn-logout">
                             Logout
                         </button>
